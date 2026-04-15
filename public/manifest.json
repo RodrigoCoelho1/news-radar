@@ -1,0 +1,49 @@
+{
+  "name": "RC·Briefing — by Rodrigo Coelho",
+  "short_name": "RC·Briefing",
+  "description": "Curadoria de inteligência de mercado e pesquisa científica de ponta.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#c8102e",
+  "orientation": "portrait-primary",
+  "categories": ["news", "finance", "business"],
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Finanças Mundo",
+      "url": "/?cat=financas-mundo",
+      "description": "Últimas de finanças globais"
+    },
+    {
+      "name": "IA",
+      "url": "/?cat=ia-mundo",
+      "description": "Inteligência Artificial"
+    },
+    {
+      "name": "Pesquisa de Ponta",
+      "url": "/?cat=universidades-ponta",
+      "description": "Harvard, Stanford, MIT e mais"
+    }
+  ]
+}

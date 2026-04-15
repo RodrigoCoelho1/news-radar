@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@ducanh2912/next-pwa": "^10.2.9",
     "next": "^16.2.3",
     "react": "18.3.1",
     "react-dom": "18.3.1"
@@ -16,6 +17,7 @@
   "devDependencies": {
     "autoprefixer": "10.4.19",
     "postcss": "8.4.39",
+    "sharp": "^0.34.5",
     "tailwindcss": "3.4.7"
   }
 }
