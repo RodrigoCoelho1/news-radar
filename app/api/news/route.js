@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { CATEGORIES } from "@/lib/categories";
 import { fetchAllCategories } from "@/lib/fetchNews";
 
-export const revalidate = 900; // 15 min
+export const revalidate = 10800; // 3h
 
 export async function GET() {
   const ids = CATEGORIES.map((c) => c.id);
