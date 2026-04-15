@@ -30,6 +30,11 @@ export default function NewsCard({ item }) {
           <span className="absolute left-3 top-3 rounded-full bg-black/70 text-white text-[11px] font-medium px-2 py-1 backdrop-blur">
             {item.categoryLabel}
           </span>
+          {item.badge && (
+            <span className="absolute bottom-3 left-3 right-3 rounded-lg bg-gradient-to-r from-indigo-700/90 to-violet-700/90 text-white text-[10px] font-semibold px-2 py-1 backdrop-blur text-center tracking-wide truncate">
+              🎓 {item.badge}
+            </span>
+          )}
         </div>
       </a>
 
