@@ -1,9 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "News Radar — Panorama diário",
-  description:
-    "Agregador de notícias com as 5 manchetes mais relevantes de finanças, fundos, IA e neurociência.",
+  title: "News Radar",
+  description: "As manchetes que importam: finanças, fundos, IA e pesquisa de ponta.",
 };
 
 export const viewport = {
@@ -18,15 +17,7 @@ export default function RootLayout({ children }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              (function(){
-                try {
-                  var t = localStorage.getItem('theme');
-                  if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                  if (t === 'dark') document.documentElement.classList.add('dark');
-                } catch(e){}
-              })();
-            `,
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`,
           }}
         />
       </head>

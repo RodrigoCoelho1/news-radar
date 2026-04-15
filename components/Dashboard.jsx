@@ -1,22 +1,28 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import NewsCard from "./NewsCard";
+import GridCard, { HeroCard, SideCard } from "./NewsCard";
 import ThemeToggle from "./ThemeToggle";
 
-const SORTS = [
-  { id: "recent", label: "Mais recentes" },
-  { id: "source", label: "Fonte (A-Z)" },
-];
+const NAV_LABELS = {
+  "all": "Tudo",
+  "financas-mundo": "Finanças · Mundo",
+  "financas-brasil": "Finanças · Brasil",
+  "fundos-mundo": "Fundos · Mundo",
+  "fundos-brasil": "Fundos · Brasil",
+  "ia-mundo": "IA · Mundo",
+  "ia-brasil": "IA · Brasil",
+  "neurociencia": "Neurociência",
+  "universidades-ponta": "Pesquisa de Ponta",
+};
 
 export default function Dashboard({ initialData }) {
   const groups = initialData?.groups || [];
-  const allCategories = groups.map((g) => g.category);
 
   const [activeCat, setActiveCat] = useState("all");
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("all");
-  const [sort, setSort] = useState("recent");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
@@ -25,7 +31,10 @@ export default function Dashboard({ initialData }) {
     return Array.from(s).sort((a, b) => a.localeCompare(b));
   }, [flat]);
 
+  const isFiltered = activeCat !== "all" || query.trim() || source !== "all";
+
   const filtered = useMemo(() => {
+    if (!isFiltered) return flat;
     let items = activeCat === "all" ? flat : flat.filter((i) => i.category === activeCat);
     if (source !== "all") items = items.filter((i) => i.source === source);
     if (query.trim()) {
@@ -37,130 +46,187 @@ export default function Dashboard({ initialData }) {
           i.source.toLowerCase().includes(q),
       );
     }
-    if (sort === "recent") {
-      items = [...items].sort(
-        (a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0),
-      );
-    } else if (sort === "source") {
-      items = [...items].sort((a, b) => a.source.localeCompare(b.source));
-    }
-    return items;
-  }, [flat, activeCat, source, query, sort]);
+    return [...items].sort(
+      (a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0),
+    );
+  }, [flat, activeCat, source, query, isFiltered]);
+
+  const updatedAt = initialData?.updatedAt
+    ? new Date(initialData.updatedAt).toLocaleString("pt-BR", {
+        day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
+      })
+    : "";
+
+  const cats = [
+    { id: "all" },
+    ...groups.map((g) => ({ id: g.category.id })),
+  ];
 
   return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-slate-200/70 dark:border-slate-800/70 bg-white/80 dark:bg-slate-950/80 backdrop-blur">
-        <div className="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white grid place-items-center font-bold">N</div>
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-semibold leading-tight truncate">News Radar</h1>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                Panorama diário · {new Date(initialData?.updatedAt || Date.now()).toLocaleString("pt-BR")}
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-white dark:bg-[#0f0f0f]">
+
+      {/* ── Top bar ── */}
+      <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f0f0f]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-10 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>Atualizado em {updatedAt}</span>
           <ThemeToggle />
         </div>
+      </div>
 
-        {/* Filtros */}
-        <div className="mx-auto max-w-7xl px-4 pb-3 flex flex-col gap-3">
-          <div className="flex gap-2 overflow-x-auto -mx-1 px-1 snap-x">
-            <CatPill active={activeCat === "all"} onClick={() => setActiveCat("all")}>
-              ✨ Tudo
-            </CatPill>
-            {allCategories.map((c) => (
-              <CatPill key={c.id} active={activeCat === c.id} onClick={() => setActiveCat(c.id)}>
-                <span className="mr-1">{c.emoji}</span>{c.label}
-              </CatPill>
-            ))}
+      {/* ── Masthead ── */}
+      <header className="border-b-4 border-[#c8102e] bg-white dark:bg-[#0f0f0f]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 flex items-center justify-between">
+          <div>
+            <h1 className="serif text-3xl sm:text-4xl font-extrabold tracking-tight leading-none">
+              News<span className="text-[#c8102e]">Radar</span>
+            </h1>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-light tracking-wider uppercase">
+              Finanças · Fundos · IA · Pesquisa
+            </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2">
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por título, fonte ou palavra-chave…"
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-500/50"
-            />
+          {/* Search desktop */}
+          <div className="hidden sm:flex items-center gap-3">
+            <div className="relative">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar…"
+                className="w-56 rounded-none border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-[#c8102e] transition-colors"
+              />
+            </div>
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+              className="rounded-none border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-[#c8102e] transition-colors"
             >
               <option value="all">Todas as fontes</option>
               {sources.map((s) => (<option key={s} value={s}>{s}</option>))}
-            </select>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
-            >
-              {SORTS.map((s) => (<option key={s.id} value={s.id}>{s.label}</option>))}
             </select>
           </div>
         </div>
       </header>
 
-      {/* Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6">
-        {activeCat === "all" && !query && source === "all" ? (
-          <div className="space-y-10">
-            {groups.map((g) => (
+      {/* ── Nav categorias ── */}
+      <nav className="sticky top-0 z-30 bg-white dark:bg-[#0f0f0f] border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex items-center overflow-x-auto gap-0 -mb-px">
+            {cats.map((c) => {
+              const label = NAV_LABELS[c.id] || c.id;
+              const active = activeCat === c.id;
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => setActiveCat(c.id)}
+                  className={`shrink-0 px-4 py-3.5 text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap
+                    ${active
+                      ? "border-[#c8102e] text-[#c8102e]"
+                      : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-slate-300"
+                    }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
+      {/* ── Search mobile ── */}
+      <div className="sm:hidden border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex gap-2">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Buscar…"
+          className="flex-1 border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-[#c8102e] transition-colors"
+        />
+        <select
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+          className="border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f0f0f] px-2 py-1.5 text-xs outline-none"
+        >
+          <option value="all">Fontes</option>
+          {sources.map((s) => (<option key={s} value={s}>{s}</option>))}
+        </select>
+      </div>
+
+      {/* ── Main content ── */}
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
+
+        {/* Vista filtrada */}
+        {isFiltered ? (
+          <div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 uppercase tracking-wider font-medium">
+              {filtered.length} resultado{filtered.length === 1 ? "" : "s"}
+            </p>
+            {filtered.length === 0 ? (
+              <div className="text-center py-24 text-slate-400">
+                Nenhuma notícia encontrada.
+              </div>
+            ) : (
+              <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filtered.map((it) => (<GridCard key={it.id} item={it} />))}
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Vista editorial — seção por seção */
+          <div className="space-y-14">
+            {groups.map((g, gi) => (
               <section key={g.category.id}>
-                <div className="mb-3 flex items-end justify-between">
-                  <h2 className="text-lg sm:text-xl font-semibold">
-                    <span className="mr-2">{g.category.emoji}</span>{g.category.label}
+                {/* Header da seção */}
+                <div className="section-divider pt-3 mb-6 flex items-baseline justify-between">
+                  <h2 className="serif text-xl sm:text-2xl font-bold">
+                    {g.category.label}
+                    {g.category.badge && (
+                      <span className="ml-3 text-[11px] font-normal font-sans text-slate-400 dark:text-slate-500 tracking-wide">
+                        {g.category.badge}
+                      </span>
+                    )}
                   </h2>
                   <button
                     onClick={() => setActiveCat(g.category.id)}
-                    className="text-xs text-brand-600 dark:text-brand-500 hover:underline"
+                    className="text-xs text-[#c8102e] hover:underline font-medium uppercase tracking-wider shrink-0 ml-4"
                   >
-                    ver só esta categoria →
+                    Ver tudo →
                   </button>
                 </div>
-                <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                  {g.items.map((it) => (<NewsCard key={it.id} item={it} />))}
-                </div>
+
+                {/* Grid editorial: hero + laterais */}
+                {g.items.length > 0 && (
+                  <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
+                    {/* Hero — primeira notícia */}
+                    <HeroCard item={g.items[0]} />
+
+                    {/* Laterais — demais notícias */}
+                    {g.items.length > 1 && (
+                      <div className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
+                        {g.items.slice(1).map((it) => (
+                          <div key={it.id} className="py-4 first:pt-0 last:pb-0">
+                            <SideCard item={it} />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Separador extra entre seções pares/ímpares */}
+                {gi < groups.length - 1 && (
+                  <div className="mt-14 border-b border-slate-100 dark:border-slate-800" />
+                )}
               </section>
             ))}
-          </div>
-        ) : (
-          <div>
-            <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
-              {filtered.length} resultado{filtered.length === 1 ? "" : "s"}
-            </p>
-            <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map((it) => (<NewsCard key={it.id} item={it} />))}
-            </div>
-            {filtered.length === 0 && (
-              <div className="text-center py-16 text-slate-500 dark:text-slate-400">
-                Nenhuma notícia corresponde aos filtros.
-              </div>
-            )}
           </div>
         )}
       </main>
 
-      <footer className="border-t border-slate-200/70 dark:border-slate-800/70 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-        Fontes: Reuters, Bloomberg, FT, WSJ, Valor, InfoMoney, MIT Tech Review, Nature e outras · via GNews · cache 15 min
+      <footer className="border-t border-slate-200 dark:border-slate-800 mt-16 py-8 text-center text-xs text-slate-400 dark:text-slate-600 space-y-1">
+        <p className="serif font-bold text-slate-600 dark:text-slate-400 text-sm">NewsRadar</p>
+        <p>Reuters · Bloomberg · FT · WSJ · Valor · InfoMoney · MIT Tech Review · Nature e outras</p>
+        <p>via GNews · cache 15 min · {updatedAt}</p>
       </footer>
     </div>
-  );
-}
-
-function CatPill({ active, children, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`snap-start whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm border transition ${
-        active
-          ? "bg-brand-600 text-white border-brand-600 shadow"
-          : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-brand-500"
-      }`}
-    >
-      {children}
-    </button>
   );
 }
