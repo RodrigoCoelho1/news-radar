@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import GridCard, { HeroCard, SideCard } from "./NewsCard";
 import ThemeToggle from "./ThemeToggle";
+import Logo from "./Logo";
 
 const NAV_LABELS = {
   "all": "Tudo",
@@ -67,38 +68,36 @@ export default function Dashboard({ initialData }) {
 
       {/* ── Top bar ── */}
       <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f0f0f]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-10 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-          <span>Atualizado em {updatedAt}</span>
-          <ThemeToggle />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-9 flex items-center justify-between">
+          <span className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-widest font-medium">
+            Finanças · Fundos · IA · Ciência
+          </span>
+          <div className="flex items-center gap-4">
+            <span className="text-[11px] text-slate-400 dark:text-slate-500 hidden sm:block">
+              Atualizado {updatedAt}
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       </div>
 
       {/* ── Masthead ── */}
-      <header className="border-b-4 border-[#c8102e] bg-white dark:bg-[#0f0f0f]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="serif text-3xl sm:text-4xl font-extrabold tracking-tight leading-none">
-              News<span className="text-[#c8102e]">Radar</span>
-            </h1>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-light tracking-wider uppercase">
-              Finanças · Fundos · IA · Pesquisa
-            </p>
-          </div>
+      <header className="bg-white dark:bg-[#0f0f0f] pt-5 pb-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex items-end justify-between gap-6">
+          <Logo size="md" />
           {/* Search desktop */}
-          <div className="hidden sm:flex items-center gap-3">
-            <div className="relative">
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar…"
-                className="w-56 rounded-none border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-[#c8102e] transition-colors"
-              />
-            </div>
+          <div className="hidden sm:flex items-center gap-2 pb-0.5">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar notícia, fonte…"
+              className="w-52 border-b border-slate-300 dark:border-slate-700 bg-transparent px-1 py-1.5 text-sm outline-none focus:border-[#c8102e] transition-colors placeholder:text-slate-400"
+            />
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              className="rounded-none border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-[#c8102e] transition-colors"
+              className="border-b border-slate-300 dark:border-slate-700 bg-transparent px-1 py-1.5 text-xs outline-none focus:border-[#c8102e] transition-colors text-slate-600 dark:text-slate-400"
             >
               <option value="all">Todas as fontes</option>
               {sources.map((s) => (<option key={s} value={s}>{s}</option>))}
@@ -106,6 +105,8 @@ export default function Dashboard({ initialData }) {
           </div>
         </div>
       </header>
+      {/* Linha vermelha separadora */}
+      <div className="h-[3px] bg-[#c8102e] mx-0" />
 
       {/* ── Nav categorias ── */}
       <nav className="sticky top-0 z-30 bg-white dark:bg-[#0f0f0f] border-b border-slate-200 dark:border-slate-800 shadow-sm">
@@ -222,10 +223,31 @@ export default function Dashboard({ initialData }) {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 mt-16 py-8 text-center text-xs text-slate-400 dark:text-slate-600 space-y-1">
-        <p className="serif font-bold text-slate-600 dark:text-slate-400 text-sm">NewsRadar</p>
-        <p>Reuters · Bloomberg · FT · WSJ · Valor · InfoMoney · MIT Tech Review · Nature e outras</p>
-        <p>via GNews · cache 15 min · {updatedAt}</p>
+      <footer className="border-t-4 border-[#c8102e] mt-16 bg-slate-50 dark:bg-[#0a0a0a]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <Logo size="sm" />
+            <p className="text-xs text-slate-400 dark:text-slate-600 pt-2 max-w-xs leading-relaxed">
+              Curadoria de inteligência de mercado e pesquisa científica de ponta,
+              atualizada automaticamente a cada 3 horas.
+            </p>
+          </div>
+          <div className="text-right space-y-1">
+            <p className="text-[11px] uppercase tracking-widest text-slate-400 dark:text-slate-600 font-medium">Fontes</p>
+            <p className="text-xs text-slate-500 dark:text-slate-500">
+              Reuters · Bloomberg · Financial Times · WSJ
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-500">
+              Valor Econômico · InfoMoney · Exame
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-500">
+              MIT Tech Review · Nature · Science · The Lancet
+            </p>
+            <p className="text-[10px] text-slate-400 dark:text-slate-600 pt-2">
+              via GNews · {updatedAt}
+            </p>
+          </div>
+        </div>
       </footer>
     </div>
   );

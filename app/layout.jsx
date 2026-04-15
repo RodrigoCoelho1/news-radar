@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "News Radar",
-  description: "As manchetes que importam: finanças, fundos, IA e pesquisa de ponta.",
+  title: "RC·Briefing — by Rodrigo Coelho",
+  description: "Curadoria de inteligência de mercado e pesquisa científica de ponta. Finanças, fundos, IA e as melhores universidades do mundo.",
 };
 
 export const viewport = {
