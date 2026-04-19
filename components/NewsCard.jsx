@@ -9,11 +9,10 @@ function formatDate(iso) {
   } catch { return ""; }
 }
 
-// Badge discreto indicando tradução automática
 function TranslatedBadge() {
   return (
     <span
-      title="Traduzido automaticamente do inglês"
+      title="Traduzido automaticamente para português"
       className="inline-flex items-center gap-0.5 text-[9px] uppercase tracking-widest font-semibold text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 rounded-sm ml-1.5 align-middle"
     >
       🌐 PT
@@ -22,9 +21,9 @@ function TranslatedBadge() {
 }
 
 // ── Hero Card ────────────────────────────────────────────────────────────────
-export function HeroCard({ item }) {
+export function HeroCard({ item, onOpen }) {
   return (
-    <a href={item.url} target="_blank" rel="noopener noreferrer" className="news-card group block h-full">
+    <div className="news-card group cursor-pointer" onClick={() => onOpen(item)}>
       <div className="relative overflow-hidden bg-slate-100 dark:bg-slate-800 aspect-[16/10] w-full">
         {item.image ? (
           <img src={item.image} alt="" loading="eager"
@@ -48,9 +47,7 @@ export function HeroCard({ item }) {
             <span>·</span>
             <time>{formatDate(item.publishedAt)}</time>
             {item.translated && (
-              <span className="text-white/40 text-[9px] uppercase tracking-widest border border-white/20 px-1.5 py-0.5 rounded-sm">
-                🌐 PT
-              </span>
+              <span className="text-white/40 text-[9px] uppercase tracking-widest border border-white/20 px-1.5 py-0.5 rounded-sm">🌐 PT</span>
             )}
           </div>
         </div>
@@ -58,14 +55,17 @@ export function HeroCard({ item }) {
       <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-3">
         {item.summary}
       </p>
-    </a>
+      <span className="mt-2 inline-block text-xs text-[#c8102e] font-medium">
+        Ler mais →
+      </span>
+    </div>
   );
 }
 
 // ── Side Card ────────────────────────────────────────────────────────────────
-export function SideCard({ item }) {
+export function SideCard({ item, onOpen }) {
   return (
-    <a href={item.url} target="_blank" rel="noopener noreferrer" className="news-card group flex gap-3 items-start">
+    <div className="news-card group flex gap-3 items-start cursor-pointer" onClick={() => onOpen(item)}>
       <div className="relative shrink-0 w-24 h-20 overflow-hidden bg-slate-100 dark:bg-slate-800 rounded-sm">
         {item.image ? (
           <img src={item.image} alt="" loading="lazy"
@@ -79,9 +79,7 @@ export function SideCard({ item }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-[#c8102e]">
-            {item.source}
-          </span>
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-[#c8102e]">{item.source}</span>
           {item.translated && <TranslatedBadge />}
         </div>
         <h4 className="serif text-sm font-bold leading-snug line-clamp-3 mt-0.5 group-hover:text-[#c8102e] transition-colors">
@@ -91,14 +89,14 @@ export function SideCard({ item }) {
           {formatDate(item.publishedAt)}
         </time>
       </div>
-    </a>
+    </div>
   );
 }
 
 // ── Grid Card ────────────────────────────────────────────────────────────────
-export default function GridCard({ item }) {
+export default function GridCard({ item, onOpen }) {
   return (
-    <a href={item.url} target="_blank" rel="noopener noreferrer" className="news-card group flex flex-col">
+    <div className="news-card group flex flex-col cursor-pointer" onClick={() => onOpen(item)}>
       <div className="relative overflow-hidden bg-slate-100 dark:bg-slate-800 aspect-[16/9] w-full">
         {item.image ? (
           <img src={item.image} alt="" loading="lazy"
@@ -112,9 +110,7 @@ export default function GridCard({ item }) {
       </div>
       <div className="pt-3 flex flex-col gap-1.5 flex-1">
         <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-[#c8102e]">
-            {item.categoryLabel}
-          </span>
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-[#c8102e]">{item.categoryLabel}</span>
           {item.translated && <TranslatedBadge />}
         </div>
         <h3 className="serif font-bold text-base leading-snug line-clamp-3 group-hover:text-[#c8102e] transition-colors">
@@ -129,6 +125,6 @@ export default function GridCard({ item }) {
           <time>{formatDate(item.publishedAt)}</time>
         </div>
       </div>
-    </a>
+    </div>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import GridCard, { HeroCard, SideCard } from "./NewsCard";
 import ThemeToggle from "./ThemeToggle";
 import Logo from "./Logo";
+import ArticleModal from "./ArticleModal";
 
 const NAV_LABELS = {
   "all": "Tudo",
@@ -23,7 +24,10 @@ export default function Dashboard({ initialData }) {
   const [activeCat, setActiveCat] = useState("all");
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("all");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedArticle, setSelectedArticle] = useState(null);
+
+  const openArticle = useCallback((item) => setSelectedArticle(item), []);
+  const closeArticle = useCallback(() => setSelectedArticle(null), []);
 
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
@@ -65,6 +69,7 @@ export default function Dashboard({ initialData }) {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#0f0f0f]">
+      {selectedArticle && <ArticleModal item={selectedArticle} onClose={closeArticle} />}
 
       {/* ── Top bar ── */}
       <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f0f0f]">
@@ -167,7 +172,7 @@ export default function Dashboard({ initialData }) {
               </div>
             ) : (
               <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filtered.map((it) => (<GridCard key={it.id} item={it} />))}
+                {filtered.map((it) => (<GridCard key={it.id} item={it} onOpen={openArticle} />))}
               </div>
             )}
           </div>
@@ -198,14 +203,14 @@ export default function Dashboard({ initialData }) {
                 {g.items.length > 0 && (
                   <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
                     {/* Hero — primeira notícia */}
-                    <HeroCard item={g.items[0]} />
+                    <HeroCard item={g.items[0]} onOpen={openArticle} />
 
                     {/* Laterais — demais notícias */}
                     {g.items.length > 1 && (
                       <div className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
                         {g.items.slice(1).map((it) => (
                           <div key={it.id} className="py-4 first:pt-0 last:pb-0">
-                            <SideCard item={it} />
+                            <SideCard item={it} onOpen={openArticle} />
                           </div>
                         ))}
                       </div>
